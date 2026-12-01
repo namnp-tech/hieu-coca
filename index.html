@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bố Mẹ Có Hiểu Coca Không?</title>
+<style>
+  :root{
+    --bg:#fff7ec; --card:#ffffff; --ink:#2b2340; --muted:#6f6787;
+    --pri:#e8505b; --pri2:#f9a03f; --ok:#2e9d5b; --bad:#d64545; --line:#eadfce;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+  header{text-align:center;margin-bottom:20px}
+  header h1{font-size:2rem;margin:.2em 0;color:var(--pri)}
+  header p{color:var(--muted);margin:0}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 6px 0 var(--line)}
+  .hidden{display:none!important}
+  label{font-weight:600;display:block;margin:12px 0 6px}
+  input[type=text]{width:100%;padding:12px 14px;font-size:1rem;border:2px solid var(--line);border-radius:12px}
+  input[type=text]:focus{outline:none;border-color:var(--pri2)}
+  .btn{display:inline-block;border:0;border-radius:12px;padding:12px 22px;font-size:1rem;font-weight:700;cursor:pointer;background:var(--pri);color:#fff;box-shadow:0 4px 0 #b83a44}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b83a44}
+  .btn.sec{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:20px}
+  .progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 18px}
+  .progress div{height:100%;background:linear-gradient(90deg,var(--pri2),var(--pri));width:0;transition:width .3s}
+  .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.92rem}
+  .tag{display:inline-block;background:#fff0d9;color:#a5600d;border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:700;margin-bottom:8px}
+  .q{font-size:1.2rem;font-weight:700;margin:4px 0 16px}
+  .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;font-size:1rem;cursor:pointer;color:var(--ink)}
+  .opt:hover:not(:disabled){border-color:var(--pri2)}
+  .opt b{display:inline-flex;width:28px;height:28px;flex:none;align-items:center;justify-content:center;border-radius:50%;background:var(--bg)}
+  .opt.correct{border-color:var(--ok);background:#eaf8ef}
+  .opt.correct b{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:#fdeeee}
+  .opt.wrong b{background:var(--bad);color:#fff}
+  .explain{margin-top:14px;padding:14px 16px;border-radius:14px;background:#f4f1ff;border-left:5px solid #7a5cff}
+  .explain strong{display:block;margin-bottom:4px}
+  .score{text-align:center}
+  .score .big{font-size:3rem;font-weight:800;color:var(--pri)}
+  /* Certificate */
+  .cert{position:relative;background:#fffdf6;border:10px double #c9a227;border-radius:10px;padding:36px 28px;text-align:center;margin-top:20px}
+  .cert.encourage{border-color:#5b8def;background:#f7faff}
+  .cert .seal{font-size:3rem}
+  .cert h2{font-family:Georgia,"Times New Roman",serif;font-size:2.1rem;letter-spacing:2px;margin:.2em 0;color:#9a7a12}
+  .cert.encourage h2{color:#2f5fb8}
+  .cert .to{font-size:1.05rem;color:var(--muted);margin-top:12px}
+  .cert .name{font-family:Georgia,serif;font-size:1.8rem;font-style:italic;margin:6px 0 10px;border-bottom:2px dotted #c9a227;display:inline-block;padding:0 18px}
+  .cert.encourage .name{border-color:#5b8def}
+  .cert .body{max-width:520px;margin:0 auto;font-size:1.05rem}
+  .cert .sign{display:flex;justify-content:space-between;margin-top:30px;font-size:.95rem;color:var(--muted)}
+  .cert .sign div{text-align:center;min-width:150px}
+  .cert .sign .who{font-family:"Brush Script MT","Segoe Script",cursive;font-size:1.6rem;color:var(--ink)}
+  .review h3{margin-top:28px}
+  .rv{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:#fff}
+  .rv .ok{color:var(--ok);font-weight:700}.rv .no{color:var(--bad);font-weight:700}
+  @media print{
+    body{background:#fff}
+    .noprint{display:none!important}
+    .wrap{padding:0}
+    .cert{margin:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="noprint">
+    <div style="font-size:2.6rem">🥤</div>
+    <h1>Bố Mẹ Có Hiểu Coca Không?</h1>
+    <p>Bài kiểm tra siêu khó về những điều Coca thích và không thích</p>
+  </header>
+
+  <!-- Màn hình bắt đầu -->
+  <section id="start" class="card noprint">
+    <p>Chào bố mẹ! 👋 Coca đã soạn <b id="total1"></b> câu hỏi trắc nghiệm về bản thân mình. Mỗi câu có 4 đáp án A, B, C, D và chỉ có <b>một</b> đáp án đúng. Chọn xong sẽ thấy ngay lời giải thích của Coca.</p>
+    <p>🏆 Đúng <b>trên 80%</b> → nhận <b>Giấy khen</b>.<br>💪 Chưa đạt → nhận <b>Giấy động viên</b> (và cơ hội hiểu Coca hơn!).</p>
+    <label for="who">Ai đang làm bài?</label>
+    <input id="who" type="text" placeholder="Ví dụ: Bố, Mẹ, hoặc Bố và Mẹ" maxlength="40">
+    <div class="row"><span></span><button class="btn" id="btnStart">Bắt đầu làm bài →</button></div>
+  </section>
+
+  <!-- Màn hình câu hỏi -->
+  <section id="quiz" class="card hidden noprint">
+    <div class="meta"><span id="qnum"></span><span id="qscore"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <span class="tag" id="qtag"></span>
+    <div class="q" id="qtext"></div>
+    <div id="opts"></div>
+    <div id="explain" class="explain hidden"></div>
+    <div class="row"><span></span><button class="btn" id="btnNext" disabled>Câu tiếp theo →</button></div>
+  </section>
+
+  <!-- Màn hình kết quả -->
+  <section id="result" class="hidden">
+    <div class="card score noprint">
+      <div>Kết quả của <b id="rwho"></b></div>
+      <div class="big" id="rscore"></div>
+      <div id="rpct" style="color:var(--muted)"></div>
+    </div>
+
+    <div id="cert" class="cert"></div>
+
+    <div class="row noprint">
+      <button class="btn sec" id="btnRetry">↺ Làm lại</button>
+      <button class="btn" onclick="window.print()">🖨️ In / Lưu PDF giấy khen</button>
+    </div>
+
+    <div class="review noprint">
+      <h3>Xem lại toàn bộ đáp án</h3>
+      <div id="review"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+// =============================================================
+//  NGÂN HÀNG CÂU HỎI VỀ COCA (15 câu)
+//  dung = chữ cái đáp án đúng. Đúng TRÊN 80% (từ 13/15) = Giấy khen.
+// =============================================================
+const QUESTIONS = [
+  {
+    chuDe: "Sở thích",
+    cauHoi: "Môn thể thao Coca thích chơi nhất là gì?",
+    dapAn: ["Bơi lội", "Cầu lông", "Đá bóng", "Bóng rổ"],
+    dung: "C",
+    giaiThich: "Đá bóng là sở thích số 1 của Coca! Chỉ cần có trái bóng và sân chơi là Coca vui cả ngày."
+  },
+  {
+    chuDe: "Sở thích",
+    cauHoi: "Có một buổi chiều rảnh rỗi ở thành phố, Coca muốn làm gì nhất?",
+    dapAn: ["Ở nhà chơi game", "Đi dạo khắp thành phố", "Ngủ một giấc thật dài", "Ở nhà ăn kẹo xem TV"],
+    dung: "B",
+    giaiThich: "Coca thích đi dạo khắp thành phố. Bố mẹ cẩn thận nhé: đáp án A và D là cái bẫy, vì Coca không thích chơi game và cũng không thích ăn kẹo!"
+  },
+  {
+    chuDe: "Sở thích",
+    cauHoi: "Nếu được chọn nơi tham quan, Coca sẽ chọn nơi nào?",
+    dapAn: ["Trung tâm thương mại", "Khu chơi game điện tử", "Cửa hàng bánh kẹo", "Bảo tàng và di tích lịch sử"],
+    dung: "D",
+    giaiThich: "Coca rất thích đi bảo tàng và di tích lịch sử. Mỗi nơi như vậy đều có nhiều câu chuyện hay để khám phá."
+  },
+  {
+    chuDe: "Ước mơ du lịch",
+    cauHoi: "Ngọn núi nào Coca mong được đến tận nơi để ngắm?",
+    dapAn: ["Đỉnh Phan Xi Păng (Fansipan)", "Núi Bà Đen", "Núi Langbiang", "Núi Bạch Mã"],
+    dung: "A",
+    giaiThich: "Coca muốn được đi coi đỉnh Phan Xi Păng, \"nóc nhà Đông Dương\". Bố mẹ dẫn Coca đi một lần nhé!"
+  },
+  {
+    chuDe: "Ăn uống",
+    cauHoi: "Khi đến một tỉnh thành mới, điều Coca hào hứng nhất là gì?",
+    dapAn: ["Mua kẹo của địa phương", "Ăn các món đặc sản ở đó", "Ở khách sạn chơi game", "Mua đồ chơi mới"],
+    dung: "B",
+    giaiThich: "Coca thích ăn đặc sản của các tỉnh thành phố. Đi đâu Coca cũng muốn thử món ngon nổi tiếng của nơi đó."
+  },
+  {
+    chuDe: "Sở thích",
+    cauHoi: "Ngoài thành phố và bảo tàng, Coca còn thích đi ngắm gì?",
+    dapAn: ["Cảnh quan thiên nhiên", "Siêu thị lớn", "Phòng chơi game", "Tiệm kẹo"],
+    dung: "A",
+    giaiThich: "Coca thích cảnh quan thiên nhiên: núi, rừng, sông, biển đều thích!"
+  },
+  {
+    chuDe: "Sở thích",
+    cauHoi: "Coca thích chơi cùng ai?",
+    dapAn: ["Chỉ thích chơi một mình", "Thích chơi cùng bạn bè", "Thích chơi với máy tính", "Không thích chơi với ai"],
+    dung: "B",
+    giaiThich: "Coca rất thích chơi cùng bạn bè. Có bạn bè thì đá bóng hay đi chơi đều vui hơn nhiều."
+  },
+  {
+    chuDe: "Điều Coca không thích",
+    cauHoi: "Món quà nào Coca KHÔNG muốn nhận nhất?",
+    dapAn: ["Một quả bóng đá mới", "Một túi kẹo thật to", "Vé tham quan bảo tàng", "Một hộp đặc sản"],
+    dung: "B",
+    giaiThich: "Coca không thích ăn kẹo! Ba món quà còn lại đều đúng sở thích của Coca."
+  },
+  {
+    chuDe: "Điều Coca không thích",
+    cauHoi: "Hoạt động nào sau đây Coca KHÔNG thích?",
+    dapAn: ["Đá bóng", "Đi dạo thành phố", "Chơi cùng bạn bè", "Chơi game"],
+    dung: "D",
+    giaiThich: "Nhiều bạn thích chơi game nhưng Coca thì không. Coca thích ra ngoài vận động và khám phá hơn."
+  },
+  {
+    chuDe: "Điều Coca không thích",
+    cauHoi: "Coca KHÔNG thích chơi với kiểu bạn nào?",
+    dapAn: ["Bạn hiền lành", "Bạn thích đá bóng", "Bạn thích đi bảo tàng", "Bạn bạo lực"],
+    dung: "D",
+    giaiThich: "Coca thích chơi cùng bạn bè, nhưng không thích chơi với những bạn bạo lực."
+  },
+  {
+    chuDe: "Điều Coca không thích",
+    cauHoi: "Hành động nào Coca rất không thích?",
+    dapAn: ["Chế giễu người khác", "Giúp đỡ bạn bè", "Chia sẻ đồ ăn", "Rủ bạn đi đá bóng"],
+    dung: "A",
+    giaiThich: "Coca không thích việc chế giễu người khác, vì ai bị chế giễu cũng sẽ buồn."
+  },
+  {
+    chuDe: "Điều Coca không thích",
+    cauHoi: "Trong nhà, ai làm Coca khó chịu nhất khi chọc ghẹo Coca?",
+    dapAn: ["Bố", "Mẹ", "Anh trai", "Ông bà"],
+    dung: "C",
+    giaiThich: "Coca không thích bị anh trai chọc ghẹo. Bố mẹ nhắc anh nhẹ nhàng giúp Coca nhé!"
+  },
+  {
+    chuDe: "Điều Coca không thích",
+    cauHoi: "Loại đồ uống nào Coca nói rõ là KHÔNG thích?",
+    dapAn: ["Nước lọc", "Nước cam", "Sữa", "Rượu, bia"],
+    dung: "D",
+    giaiThich: "Coca không thích uống rượu, bia. Coca muốn giữ sức khỏe để còn đá bóng và đi leo núi!"
+  },
+  {
+    chuDe: "Câu hỏi bẫy",
+    cauHoi: "Câu nào SAI khi nói về Coca?",
+    dapAn: ["Coca thích đá bóng", "Coca thích cảnh quan thiên nhiên", "Coca thích ăn kẹo", "Coca không thích uống rượu, bia"],
+    dung: "C",
+    giaiThich: "Coca KHÔNG thích ăn kẹo, nên câu C là câu sai. Ba câu còn lại đều đúng."
+  },
+  {
+    chuDe: "Câu hỏi siêu khó",
+    cauHoi: "Trong 4 hoạt động: đá bóng, ăn kẹo, đi bảo tàng, chơi game — Coca thích bao nhiêu hoạt động?",
+    dapAn: ["1 hoạt động", "2 hoạt động", "3 hoạt động", "Cả 4 hoạt động"],
+    dung: "B",
+    giaiThich: "Coca thích 2 hoạt động là đá bóng và đi bảo tàng. Còn ăn kẹo và chơi game thì Coca không thích."
+  }
+];
+
+</script>
+<script>
+(function(){
+  const PASS = 0.8; // Đúng TRÊN 80% mới được giấy khen
+  const L = ["A","B","C","D"];
+  const $ = id => document.getElementById(id);
+  let i = 0, correct = 0, answers = [], who = "";
+
+  $("total1").textContent = QUESTIONS.length;
+
+  $("btnStart").onclick = () => {
+    who = $("who").value.trim() || "Bố Mẹ";
+    i = 0; correct = 0; answers = [];
+    $("start").classList.add("hidden");
+    $("quiz").classList.remove("hidden");
+    show();
+  };
+
+  function show(){
+    const q = QUESTIONS[i];
+    $("qnum").textContent = `Câu ${i+1} / ${QUESTIONS.length}`;
+    $("qscore").textContent = `Đúng: ${correct}`;
+    $("bar").style.width = (i / QUESTIONS.length * 100) + "%";
+    $("qtag").textContent = q.chuDe || "Về Coca";
+    $("qtext").textContent = q.cauHoi;
+    $("explain").classList.add("hidden");
+    $("btnNext").disabled = true;
+    $("btnNext").textContent = i === QUESTIONS.length - 1 ? "Xem kết quả 🎉" : "Câu tiếp theo →";
+    const box = $("opts"); box.innerHTML = "";
+    q.dapAn.forEach((t, k) => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = `<b>${L[k]}</b><span></span>`;
+      b.querySelector("span").textContent = t;
+      b.onclick = () => pick(k);
+      box.appendChild(b);
+    });
+  }
+
+  function pick(k){
+    const q = QUESTIONS[i], right = L.indexOf(q.dung);
+    const btns = $("opts").querySelectorAll(".opt");
+    btns.forEach(b => b.disabled = true);
+    btns[right].classList.add("correct");
+    if (k === right) correct++; else btns[k].classList.add("wrong");
+    answers.push(k);
+    const ex = $("explain");
+    ex.innerHTML = `<strong></strong><span></span>`;
+    ex.querySelector("strong").textContent = k === right
+      ? "🎉 Chính xác! Bố mẹ hiểu Coca ghê!"
+      : `😅 Chưa đúng rồi! Đáp án là ${q.dung}.`;
+    ex.querySelector("span").textContent = "Coca giải thích: " + q.giaiThich;
+    ex.classList.remove("hidden");
+    $("qscore").textContent = `Đúng: ${correct}`;
+    $("btnNext").disabled = false;
+  }
+
+  $("btnNext").onclick = () => {
+    i++;
+    if (i < QUESTIONS.length) show(); else finish();
+  };
+
+  function finish(){
+    $("quiz").classList.add("hidden");
+    $("result").classList.remove("hidden");
+    const n = QUESTIONS.length, pct = correct / n;
+    $("rwho").textContent = who;
+    $("rscore").textContent = `${correct}/${n}`;
+    $("rpct").textContent = `Tỉ lệ đúng: ${Math.round(pct*100)}%`;
+    const today = new Date().toLocaleDateString("vi-VN");
+    const pass = pct > PASS;
+    const cert = $("cert");
+    cert.className = "cert" + (pass ? "" : " encourage");
+    cert.innerHTML = pass ? `
+      <div class="seal">🏆</div>
+      <h2>GIẤY KHEN</h2>
+      <div class="to">Coca trân trọng trao tặng</div>
+      <div class="name"></div>
+      <div class="body">Vì đã trả lời đúng <b>${correct}/${n}</b> câu hỏi (${Math.round(pct*100)}%) và chứng minh mình là <b>chuyên gia số 1 về Coca</b>. Cảm ơn bố mẹ đã luôn để ý, lắng nghe và yêu thương Coca!</div>
+      <div class="sign"><div>Ngày ${today}</div><div>Người trao tặng<br><span class="who">Coca</span></div></div>`
+    : `
+      <div class="seal">💪</div>
+      <h2>GIẤY ĐỘNG VIÊN</h2>
+      <div class="to">Coca thân tặng</div>
+      <div class="name"></div>
+      <div class="body">Vì đã dũng cảm hoàn thành bài kiểm tra siêu khó với <b>${correct}/${n}</b> câu đúng (${Math.round(pct*100)}%). Bố mẹ đã hiểu Coca khá nhiều rồi đó, chỉ cần dành thêm chút thời gian trò chuyện với Coca là lần sau chắc chắn được giấy khen!</div>
+      <div class="sign"><div>Ngày ${today}</div><div>Người trao tặng<br><span class="who">Coca</span></div></div>`;
+    cert.querySelector(".name").textContent = who;
+
+    const rv = $("review"); rv.innerHTML = "";
+    QUESTIONS.forEach((q, k) => {
+      const right = L.indexOf(q.dung), ok = answers[k] === right;
+      const d = document.createElement("div"); d.className = "rv";
+      d.innerHTML = `<div><b>Câu ${k+1}.</b> <span class="qq"></span></div>
+        <div class="${ok?'ok':'no'}">${ok?'✔ Đúng':'✘ Sai'} — chọn ${L[answers[k]]}, đáp án đúng ${q.dung}: <span class="aa"></span></div>
+        <div style="color:var(--muted)">💬 <span class="ee"></span></div>`;
+      d.querySelector(".qq").textContent = q.cauHoi;
+      d.querySelector(".aa").textContent = q.dapAn[right];
+      d.querySelector(".ee").textContent = q.giaiThich;
+      rv.appendChild(d);
+    });
+    window.scrollTo(0,0);
+  }
+
+  $("btnRetry").onclick = () => {
+    $("result").classList.add("hidden");
+    $("start").classList.remove("hidden");
+  };
+})();
+</script>
+</body>
+</html>
